@@ -15,6 +15,7 @@ from backend.services.degree_planning import run_degree_plan
 
 
 router = APIRouter(prefix="/api/v1/planning", tags=["planning"])
+direct_evaluation_router = APIRouter(prefix=router.prefix, tags=["planning"])
 _RESOLVED = Path(__file__).resolve().parents[1] / "scripts/data/degree_requirements/resolved"
 PROGRAMS = {
     # Marshall's 2026–2027 CS B.S. catalog plan lists 120 total credit hours.
@@ -43,7 +44,7 @@ def supported_programs() -> list[SupportedProgram]:
     return [program for program, _ in PROGRAMS.values()]
 
 
-@router.post("/evaluate", response_model=PlanningHandoff, responses={
+@direct_evaluation_router.post("/evaluate", response_model=PlanningHandoff, responses={
     404: {"model": PlanningError, "description": "Unsupported program and catalog year"},
     422: {"model": PlanningError, "description": "Invalid request or reported credits"},
     500: {"model": PlanningError, "description": "Planning evaluation failed"},
