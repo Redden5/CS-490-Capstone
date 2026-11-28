@@ -6,7 +6,7 @@ import { loadPlanner, saveSemester } from '../lib/studentPlannerApi.js';
 import { supabase } from '../lib/supabaseClient.js';
 
 export default function AdvisorPersonalPlan({ onRequirements }) {
-  const { input, record, dirty, stale, evaluation, evaluate, canSave, saving, saveError } = usePlanning();
+  const { record, dirty, stale, evaluation, evaluate, canSave, saving, saveError } = usePlanning();
   const [planner, setPlanner] = useState({ loading: true, semesters: [], error: '' });
   const [attempt, setAttempt] = useState(0);
   const [selectedId, setSelectedId] = useState('');
@@ -112,32 +112,32 @@ export default function AdvisorPersonalPlan({ onRequirements }) {
 
   return <div className="advisor-workspace">
     <section className="advisor-panel advisor-recommendations" aria-labelledby="advisor-courses-title">
-      <div className="advisor-panel-heading"><h2 id="advisor-courses-title">Courses to consider</h2>
-        {input.program?.catalog_year && <span>Catalog {input.program.catalog_year}</span>}
-      </div>
+      <h2 id="advisor-courses-title" tabIndex={-1}>Courses to consider</h2>
       <p className="advisor-panel-intro">Based on your latest Degree Audit{draft.term_name ? ` and recorded offerings for ${draft.term_name}` : ''}.</p>
-      {unavailable ? <div>
+      {unavailable ? <div className="advisor-state">
         <p role="status">{unavailable}</p>
-        <Link className="advisor-text-button" to="/academic-info">Open Academic Info</Link>
-        {canSave && !dirty && !evaluation.loading && <button className="advisor-outline-button" type="button"
-          disabled={saving} onClick={evaluate}>Update Degree Audit</button>}
-      </div> : !catalogReady ? <p role="status">Loading course options…</p>
-        : catalog.error ? <p role="alert">{catalog.error}</p>
+        <div className="advisor-state-actions">
+          <Link className="advisor-text-button" to="/academic-info">Open Academic Info</Link>
+          {canSave && !dirty && !evaluation.loading && <button className="advisor-outline-button" type="button"
+            disabled={saving} onClick={evaluate}>Update Degree Audit</button>}
+        </div>
+      </div> : !catalogReady ? <p className="advisor-state" role="status">Loading course options…</p>
+        : catalog.error ? <p className="advisor-state" role="alert">{catalog.error}</p>
         : <div className="advisor-course-list">
-          {!suggestions.length && <p>No course suggestions match this draft and the current audit. Review additional options in Degree Audit.</p>}
+          {!suggestions.length && <p className="advisor-state">No course suggestions match this draft and the current audit.</p>}
           {suggestions.map((suggestion) => {
             const course = catalogByCode.get(suggestion.code);
             return <article className="advisor-course-card" key={suggestion.code}>
               <div className="advisor-course-copy">
                 <h3>{suggestion.code} · {course.course_title}</h3>
                 <p>{suggestion.reason}</p>
-                <p className="advisor-course-source">{suggestion.status === 'MET'
+                <p className="advisor-course-source" data-status={suggestion.status}>{suggestion.status === 'MET'
                   ? 'Prerequisites met by reported evidence.' : 'Prerequisite evidence needs review.'}</p>
               </div>
               <div className="advisor-course-actions">
                 <button type="button" className="advisor-text-button" onClick={() => onRequirements(suggestion.code)}>View requirements</button>
                 <Link className="advisor-text-button" to={`/courses/${course.course_id}`}>Course details</Link>
-                <button type="button" className="advisor-outline-button" disabled={Boolean(operation) || planner.loading || Boolean(planner.error)}
+                <button type="button" className="advisor-outline-button advisor-add-course" disabled={Boolean(operation) || planner.loading || Boolean(planner.error)}
                   onClick={() => addCourse(suggestion)}>{operation === suggestion.code ? 'Saving…' : '＋ Add to draft'}</button>
               </div>
             </article>;
@@ -147,8 +147,12 @@ export default function AdvisorPersonalPlan({ onRequirements }) {
     </section>
 
     <section className="advisor-panel advisor-draft" aria-labelledby="advisor-draft-title">
-      <h2 id="advisor-draft-title">Next semester draft</h2>
-      {planner.loading ? <p role="status">Loading saved drafts…</p> : planner.error ? <p role="alert">{planner.error}</p> : <>
+      <div className="advisor-draft-heading">
+        <h2 id="advisor-draft-title">Next semester draft</h2>
+        {!planner.loading && !planner.error && <p className="advisor-draft-summary">{draftCredits(draft.courses)} planned credits</p>}
+      </div>
+      {planner.loading ? <p className="advisor-state" role="status">Loading saved drafts…</p>
+        : planner.error ? <p className="advisor-state" role="alert">{planner.error}</p> : <>
         <label className="advisor-catalog-control advisor-draft-selector">Draft semester
           <select value={selectedId} disabled={Boolean(operation)} onChange={(event) => { setSelectedId(event.target.value); setMessage(''); }}>
             {planner.semesters.map((semester, index) => <option key={semester.id} value={semester.id}>
@@ -157,20 +161,21 @@ export default function AdvisorPersonalPlan({ onRequirements }) {
             <option value="">New catalog draft</option>
           </select>
         </label>
-        <p className="advisor-draft-summary">{draftCredits(draft.courses)} planned credits</p>
-        {!draft.courses.length && <p>Add a suggested course to save it in Planner.</p>}
-        <ul className="advisor-draft-courses">{draft.courses.map((course) => <li key={course.course_id}>
+        {!draft.courses.length && <p className="advisor-state">Add a suggested course to save it in Planner.</p>}
+        {draft.courses.length > 0 && <ul className="advisor-draft-courses" role="list">{draft.courses.map((course) => <li key={course.course_id}>
           <Link className="advisor-text-button" to={`/courses/${course.course_id}`}>{course.course_code} · {course.course_title}</Link>
           <span>{draftCredits([course])} credits</span>
-        </li>)}</ul>
+        </li>)}</ul>}
         <p className="advisor-panel-intro">Use Planner to choose sections and check schedule conflicts.</p>
       </>}
-      <button className="advisor-text-button" type="button" disabled={Boolean(operation) || planner.loading}
-        onClick={() => { setPlanner((current) => ({ ...current, loading: true })); setAttempt((value) => value + 1); }}>
-        Reload saved drafts
-      </button>
-      <p role="status">{message}</p>
-      <Link className="advisor-primary-button advisor-open-planner" to="/planner">Open Planner</Link>
+      <p className="advisor-draft-feedback" role="status">{message}</p>
+      <div className="advisor-draft-actions">
+        <Link className="advisor-primary-button" to="/planner">Open Planner</Link>
+        <button className="advisor-text-button" type="button" disabled={Boolean(operation) || planner.loading}
+          onClick={() => { setPlanner((current) => ({ ...current, loading: true })); setAttempt((value) => value + 1); }}>
+          Reload saved drafts
+        </button>
+      </div>
     </section>
   </div>;
 }

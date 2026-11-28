@@ -31,7 +31,7 @@ a:focus-visible {
   align-items: center;
   gap: 24px;
   min-height: 62px;
-  padding: 14px clamp(16px, 3.5vw, 56px);
+  padding: 10px clamp(16px, 3.5vw, 56px);
   background: #fff;
 }
 
@@ -44,17 +44,11 @@ a:focus-visible {
   font-weight: 600;
 }
 
-.brand-mark {
-  width: 29px;
-  height: 29px;
-  border-radius: 7px;
-  background: #00b638;
-}
-
-.brand-name {
-  color: #00b638;
-  font-size: 15px;
-  letter-spacing: 0.4px;
+.brand-logo {
+  display: block;
+  flex-shrink: 0;
+  width: clamp(4.5rem, 6vw, 5rem);
+  height: auto;
 }
 
 .brand-title {
@@ -62,6 +56,8 @@ a:focus-visible {
 }
 
 .main-nav {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-wrap: wrap;
   gap: 7px;
@@ -75,13 +71,40 @@ a:focus-visible {
   border-radius: 6px;
 }
 
-.main-nav a:hover {
+.main-nav a:not(.active):hover {
   background: #edf7ef;
 }
 
 .main-nav a.active {
-  color: #008b24;
+  color: #145b32;
+}
+
+.main-nav-indicator {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  border-radius: 6px;
   background: #c5e4c0;
+  pointer-events: none;
+}
+
+.main-nav-indicator[hidden] ~ a.active {
+  background: #c5e4c0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .main-nav-indicator {
+    transition: transform 260ms cubic-bezier(.22, 1, .36, 1),
+      width 260ms cubic-bezier(.22, 1, .36, 1),
+      height 260ms cubic-bezier(.22, 1, .36, 1);
+  }
+}
+
+@media (forced-colors: active) {
+  .main-nav a.active {
+    text-decoration: underline;
+  }
 }
 
 .dashboard-card {

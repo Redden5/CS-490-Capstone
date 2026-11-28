@@ -8,7 +8,7 @@ import "../styles/Advisor.css";
 const INTRO = { id: 'welcome', answer: 'Ask about a Marshall course, its prerequisites, available schedule records, or degree requirements. Try “What are the prerequisites for CS 215?”' };
 
 const ICON_PATHS = {
-  calendar: "M8 2v4 M16 2v4 M3 10h18 M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2",
+  down: "m6 9 6 6 6-6",
   chat: "M21 11a8 8 0 0 1-8 8H8l-5 3v-7a8 8 0 0 1 0-8 8 8 0 0 1 7-4h3a8 8 0 0 1 8 8Z",
   send: "m22 2-7 20-4-9-9-4z M22 2 11 13",
   external: "M14 3h7v7 M21 3 10 14 M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5",
@@ -75,77 +75,81 @@ function Advisor() {
           <h1>AI Advisor</h1>
           <p>Plan your next semester and get answers grounded in your course catalog.</p>
         </div>
+        <a className="advisor-hero-link" href="#advisor-courses-title">
+          View course suggestions <AdvisorIcon name="down" />
+        </a>
       </header>
 
-      <section className="advisor-context" aria-label="Your academic context">
-        <div><span>Program</span><strong>{input.program?.program_title ?? 'Choose your program in Academic Info'}</strong></div>
-        <div><span>Catalog</span><strong>{input.program?.catalog_year ?? 'Not selected'}</strong></div>
+      <dl className="advisor-context" aria-label="Your academic context">
         <div>
-          <span>About this workspace</span>
-          <p>Ask about course details, prerequisites, schedule records, and degree requirements.</p>
+          <dt>Program</dt>
+          <dd>{input.program?.program_title ?? <Link className="advisor-text-button" to="/academic-info">Choose your program in Academic Info</Link>}</dd>
         </div>
-      </section>
+        <div><dt>Catalog year</dt><dd>{input.program?.catalog_year ?? 'Not selected'}</dd></div>
+      </dl>
 
-      <AdvisorPersonalPlan onRequirements={(code) => {
-        setChatExpanded(true);
-        setError('');
-        setQuestion(`What are the prerequisites for ${code}?`);
-        requestAnimationFrame(() => messageInput.current?.focus());
-      }} />
-
-      <section className="advisor-panel advisor-chat" aria-labelledby="advisor-chat-title">
-        <div className="advisor-chat-heading">
-          <div className="advisor-chat-heading-copy">
-            <AdvisorIcon name="chat" />
-            <div>
-              <h2 id="advisor-chat-title">Ask about your plan</h2>
-              <p>Get help with course details, prerequisites, scheduling, and degree requirements.</p>
+      <div className="advisor-layout">
+        <section className="advisor-panel advisor-chat" aria-labelledby="advisor-chat-title">
+          <div className="advisor-chat-heading">
+            <div className="advisor-chat-heading-copy">
+              <span className="advisor-chat-icon"><AdvisorIcon name="chat" /></span>
+              <div>
+                <h2 id="advisor-chat-title">Ask about your plan</h2>
+                <p>Get help with course details, prerequisites, scheduling, and degree requirements.</p>
+              </div>
             </div>
+            <button type="button" className="advisor-chat-toggle" aria-expanded={chatExpanded}
+              aria-controls="advisor-conversation" onClick={() => setChatExpanded((current) => !current)}>
+              {chatExpanded ? "Collapse conversation" : "Expand conversation"} <AdvisorIcon name="down" />
+            </button>
           </div>
-          <button type="button" className="advisor-chat-toggle" aria-expanded={chatExpanded}
-            aria-controls="advisor-conversation" onClick={() => setChatExpanded(!chatExpanded)}>
-            <svg className="advisor-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              strokeWidth="2" aria-hidden="true"><path d={chatExpanded ? "m5 15 7-7 7 7" : "m5 9 7 7 7-7"} /></svg>
-            {chatExpanded ? "Collapse conversation" : "Expand conversation"}
-          </button>
-        </div>
-        <div id="advisor-conversation" hidden={!chatExpanded}>
-          <div className="advisor-messages" role="log" aria-label="Advisor conversation" ref={chatLog}>
-            {messages.map((message) => message.question ? (
-              <div key={message.id} className="advisor-message advisor-user-message">
-                <p>{message.question}</p>
-                <span className="advisor-avatar"><span className="sr-only">Student</span><AdvisorIcon name="user" /></span>
-              </div>
-            ) : (
-              <div key={message.id} className="advisor-message advisor-assistant-message">
-                <span className="advisor-avatar"><span className="sr-only">Advisor</span><AdvisorIcon name="assistant" /></span>
-                <div className="advisor-message-bubble">
-                  <p className="advisor-answer">{message.answer}</p>
-                  {message.sources?.length > 0 && <ul className="advisor-chat-source" aria-label="Sources">
-                    {message.sources.map((source) => (
-                      <li key={source.title}>{source.url
-                        ? <a className="advisor-text-button" href={source.url} target="_blank" rel="noreferrer">
-                          {source.title} <AdvisorIcon name="external" />
-                        </a>
-                        : source.title}</li>
-                    ))}
-                  </ul>}
-                  {message.action === 'planner' && <Link className="advisor-text-button" to="/planner">Open Planner</Link>}
-                  {message.action === 'audit' && <Link className="advisor-text-button" to="/academic-info">Open Academic Info</Link>}
+          <div id="advisor-conversation" hidden={!chatExpanded}>
+            <div className="advisor-messages" role="log" aria-label="Advisor conversation" tabIndex={0} ref={chatLog}>
+              {messages.map((message) => message.question ? (
+                <div key={message.id} className="advisor-message advisor-user-message">
+                  <p>{message.question}</p>
+                  <span className="advisor-avatar"><span className="sr-only">Student</span><AdvisorIcon name="user" /></span>
                 </div>
+              ) : (
+                <div key={message.id} className="advisor-message advisor-assistant-message">
+                  <span className="advisor-avatar"><span className="sr-only">Advisor</span><AdvisorIcon name="assistant" /></span>
+                  <div className="advisor-message-bubble">
+                    <p className="advisor-answer">{message.answer}</p>
+                    {message.sources?.length > 0 && <ul className="advisor-chat-source" aria-label="Sources" role="list">
+                      {message.sources.map((source) => (
+                        <li key={source.title}>{source.url
+                          ? <a className="advisor-text-button" href={source.url} target="_blank" rel="noreferrer">
+                            {source.title} <AdvisorIcon name="external" />
+                          </a>
+                          : source.title}</li>
+                      ))}
+                    </ul>}
+                    {message.action === 'planner' && <Link className="advisor-text-button" to="/planner">Open Planner</Link>}
+                    {message.action === 'audit' && <Link className="advisor-text-button" to="/academic-info">Open Academic Info</Link>}
+                  </div>
+                </div>
+              ))}
+            </div>
+            {error && <p className="advisor-state advisor-chat-feedback" role="alert">{error}</p>}
+            {loading && <p className="advisor-state advisor-chat-feedback" role="status">Looking up academic records…</p>}
+            <form className="advisor-composer" onSubmit={submit}>
+              <label className="advisor-composer-label" htmlFor="advisor-message">Your question</label>
+              <div className="advisor-composer-field">
+                <input id="advisor-message" ref={messageInput} placeholder="Ask about a course…" value={question}
+                  maxLength={500} onChange={(event) => setQuestion(event.target.value)} readOnly={loading} />
+                <button className="advisor-primary-button" type="submit" disabled={loading || !question.trim()}><AdvisorIcon name="send" /> Send</button>
               </div>
-            ))}
+            </form>
           </div>
-          {error && <p className="advisor-feedback" role="alert">{error}</p>}
-          {loading && <p className="advisor-feedback" role="status">Looking up academic records…</p>}
-          <form className="advisor-composer" onSubmit={submit}>
-            <label className="sr-only" htmlFor="advisor-message">Ask a follow-up</label>
-            <input id="advisor-message" ref={messageInput} placeholder="Ask about a course or your plan…" value={question}
-              maxLength={500} onChange={(event) => setQuestion(event.target.value)} readOnly={loading} />
-            <button className="advisor-primary-button" type="submit" disabled={loading || !question.trim()}><AdvisorIcon name="send" /> Send</button>
-          </form>
-        </div>
-      </section>
+        </section>
+
+        <AdvisorPersonalPlan onRequirements={(code) => {
+          setChatExpanded(true);
+          setError('');
+          setQuestion(`What are the prerequisites for ${code}?`);
+          requestAnimationFrame(() => messageInput.current?.focus());
+        }} />
+      </div>
     </main>
   );
 }
