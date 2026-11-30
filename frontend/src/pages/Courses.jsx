@@ -4,6 +4,8 @@ import { supabase } from "../lib/supabaseClient.js";
 import "../styles/Courses.css";
 
 const PAGE_SIZE = 25;
+const FALL_TERM = { code: "202701", label: "Fall 2026" };
+const COURSE_COLUMNS = "course_id, course_code, course_title, description, min_credit_hours, max_credit_hours, active_status";
 
 function CourseRow({ course }) {
   return (
@@ -35,7 +37,7 @@ function Courses() {
 
   const [searchInput, setSearchInput] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
-  const [activeOnly, setActiveOnly] = useState(true);
+  const [fallOnly, setFallOnly] = useState(true);
 
   const [page, setPage] = useState(0);
   const [total, setTotal] = useState(0);
@@ -47,16 +49,14 @@ function Courses() {
       setLoading(true);
       setError(null);
 
-      let query = supabase
-        .from("course")
-        .select(
-          "course_id, course_code, course_title, description, min_credit_hours, max_credit_hours, active_status",
-          { count: "exact" }
-        );
+      // Keep courses as the parent rows so multiple matching sections count as one result.
+      let query = supabase.from("course").select(
+        fallOnly ? `${COURSE_COLUMNS}, coursesection!inner(term!inner(term_code))` : COURSE_COLUMNS,
+        { count: "exact" }
+      );
 
-      // Filter for active courses
-      if (activeOnly) {
-        query = query.eq("active_status", true);
+      if (fallOnly) {
+        query = query.eq("coursesection.term.term_code", FALL_TERM.code);
       }
 
       // Search course code or title
@@ -102,7 +102,7 @@ function Courses() {
     return () => {
       cancelled = true;
     };
-  }, [page, searchTerm, activeOnly]);
+  }, [page, searchTerm, fallOnly]);
 
   function handleSearch(event) {
     event.preventDefault();
@@ -113,7 +113,7 @@ function Courses() {
   function handleExplore() {
     setSearchInput("");
     setSearchTerm("");
-    setActiveOnly(true);
+    setFallOnly(true);
     setPage(0);
   }
 
@@ -147,12 +147,12 @@ function Courses() {
             <button
               className="catalog-button catalog-filter"
               type="button"
-              aria-pressed={activeOnly}
+              aria-pressed={fallOnly}
               onClick={() => {
-                setActiveOnly(!activeOnly);
+                setFallOnly((current) => !current);
                 setPage(0);
               }}
-            >Active only</button>
+            >{FALL_TERM.label} only</button>
             <button className="catalog-button" type="button" onClick={handleExplore}>Reset filters</button>
           </div>
         </div>
@@ -176,7 +176,9 @@ function Courses() {
                 {courses.map((course) => <CourseRow course={course} key={course.course_id} />)}
               </ul>
             ) : (
-              <p className="catalog-notice">No courses found. Try a different search or include inactive courses.</p>
+              <p className="catalog-notice">{fallOnly
+                ? `No matching courses have sections listed for ${FALL_TERM.label}. Try a different search or turn off the term filter.`
+                : "No courses found. Try a different search."}</p>
             )}
 
             {totalPages > 1 && (
