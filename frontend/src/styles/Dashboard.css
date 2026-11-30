@@ -1,0 +1,167 @@
+@reference "./tailwind.css";
+
+/* Native progress and decorative treatments complement the template utilities. */
+.dashboard-hero {
+  background-image: radial-gradient(ellipse at 100% 110%, #2c7b52, transparent 65%);
+}
+
+.dashboard-hero::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: repeating-radial-gradient(ellipse at 102% 110%, transparent 0 22px, #d7f5df20 23px 24px, transparent 25px 37px);
+  mask-image: linear-gradient(90deg, transparent 24%, black);
+  content: "";
+  pointer-events: none;
+}
+
+.dashboard-icon {
+  position: relative;
+}
+
+.dashboard-icon::before,
+.dashboard-icon::after {
+  position: absolute;
+  content: "";
+}
+
+.dashboard-icon--progress::before {
+  bottom: 10px;
+  left: 9px;
+  width: 4px;
+  height: 6px;
+  border-radius: 1px 1px 0 0;
+  background: currentColor;
+  box-shadow: 7px -4px, 14px -8px;
+}
+
+.dashboard-icon--coursework::before,
+.dashboard-icon--plans::before {
+  width: 16px;
+  height: 17px;
+  border: 1.5px solid;
+  border-radius: 3px;
+}
+
+.dashboard-icon--coursework::after {
+  width: 7px;
+  border-top: 1.5px solid;
+  box-shadow: 0 4px;
+}
+
+.dashboard-icon--plans::after {
+  top: 15px;
+  width: 15px;
+  border-top: 1.5px solid;
+}
+
+.dashboard-credit-track {
+  background: #cddfd2;
+}
+
+.dashboard-credit-track::-webkit-progress-bar {
+  background: #cddfd2;
+}
+
+.dashboard-credit-track::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--mu-color-herd);
+}
+
+.dashboard-credit-track::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--mu-color-herd);
+}
+
+.dashboard-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #6c8f79 transparent;
+  scrollbar-gutter: stable;
+  /* Shadows reveal the clipped edges only while more content is available. */
+  background:
+    linear-gradient(white 40%, transparent) top / 100% 13px local,
+    linear-gradient(transparent, white 60%) bottom / 100% 13px local,
+    radial-gradient(farthest-side at 50% 0, #16362635, transparent) top / 100% 8px scroll,
+    radial-gradient(farthest-side at 50% 100%, #16362635, transparent) bottom / 100% 8px scroll;
+  background-repeat: no-repeat;
+}
+
+@media (forced-colors: active) {
+  .dashboard-credit-track {
+    appearance: auto;
+  }
+}
+
+/* The decorative image stays off the mobile network path. */
+@media (min-width: 48rem) {
+  .dashboard-hero {
+    background-image:
+      linear-gradient(90deg, #103d2c 0% 28%, #103d2cee 42%, #103d2c55 70%, #103d2c22),
+      url("../assets/dashboard-campus.webp");
+    background-position: center, right 54%;
+    background-repeat: no-repeat;
+    background-size: cover, max(63%, 34rem) auto;
+  }
+
+  .dashboard-hero::after {
+    opacity: .35;
+  }
+}
+
+.dashboard-icon--gpa::before {
+  width: 15px;
+  height: 17px;
+  border: 1.5px solid;
+  border-radius: 3px;
+}
+
+.dashboard-icon--gpa::after {
+  width: 7px;
+  border-top: 1.5px solid;
+  box-shadow: 0 4px;
+}
+
+.dashboard-gpa-caption,
+.dashboard-note {
+  @apply mu:my-1 mu:text-sm mu:leading-relaxed mu:text-muted;
+}
+
+.dashboard-gpa-value {
+  @apply mu:my-2 mu:flex mu:flex-wrap mu:items-baseline mu:gap-1.5 mu:tabular-nums;
+}
+
+.dashboard-gpa-value strong {
+  @apply mu:text-4xl mu:leading-none mu:font-semibold;
+}
+
+.dashboard-gpa-value span {
+  @apply mu:text-sm mu:text-muted;
+}
+
+.dashboard-gpa-details {
+  @apply mu:mt-3 mu:rounded-lg mu:border mu:border-solid mu:border-line mu:bg-audit-tint mu:p-3 mu:text-sm;
+}
+
+.dashboard-gpa-details summary {
+  @apply mu:student-focus mu:cursor-pointer mu:font-semibold mu:text-herd;
+}
+
+.dashboard-gpa-totals {
+  @apply mu:flex mu:flex-wrap mu:gap-3;
+}
+
+.dashboard-gpa-totals dd {
+  @apply mu:mt-1 mu:ml-0 mu:font-semibold;
+}
+
+.dashboard-gpa-breakdown {
+  @apply mu:list-none mu:divide-y mu:divide-line mu:p-0;
+}
+
+.dashboard-gpa-breakdown li {
+  @apply mu:flex mu:flex-wrap mu:gap-2 mu:py-1.5;
+}
+
+.dashboard-gpa-policy {
+  @apply mu:font-semibold mu:text-herd mu:underline mu:underline-offset-4;
+}
