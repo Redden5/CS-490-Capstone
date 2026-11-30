@@ -152,7 +152,7 @@ function Courses() {
                 setFallOnly((current) => !current);
                 setPage(0);
               }}
-            >{FALL_TERM.label} only</button>
+            >Active Courses</button>
             <button className="catalog-button" type="button" onClick={handleExplore}>Reset filters</button>
           </div>
         </div>
